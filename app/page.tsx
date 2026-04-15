@@ -1,65 +1,148 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState, useCallback, useRef } from "react";
+import Navbar from "./components/Navbar";
+import ScrollCanvas from "./components/ScrollCanvas";
+import ScrollSection, {
+  SectionHeadline,
+  SectionSubtext,
+  SectionBullet,
+} from "./components/ScrollSection";
+import ExplodedLabels from "./components/ExplodedLabels";
+import ParticleField from "./components/ParticleField";
+import GlowOrb from "./components/GlowOrb";
 
 export default function Home() {
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+
+  const handleScroll = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (!stickyRef.current) return;
+
+      const container = stickyRef.current;
+      const rect = container.getBoundingClientRect();
+      const scrollableHeight = container.scrollHeight - window.innerHeight;
+
+      if (scrollableHeight <= 0) return;
+
+      // How far we've scrolled past the top of the container
+      const scrolled = -rect.top;
+      const progress = Math.max(0, Math.min(1, scrolled / scrollableHeight));
+
+      setScrollProgress(progress);
+    });
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [handleScroll]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative bg-black">
+      <Navbar />
+
+      {/* ═══════════════════════════════════════
+          SCROLL-DRIVEN IMAGE SEQUENCE SECTION
+          400vh scroll height with sticky canvas
+      ═══════════════════════════════════════ */}
+      <div ref={stickyRef} id="hero" style={{ height: "400vh" }}>
+        <div className="fixed inset-0 h-screen w-full overflow-hidden">
+          {/* Canvas Layer */}
+          <ScrollCanvas scrollProgress={scrollProgress} />
+
+          {/* Glow Orb Layer */}
+          <GlowOrb scrollProgress={scrollProgress} />
+
+          {/* Particle Field Layer */}
+          <ParticleField scrollProgress={scrollProgress} />
+
+          {/* ─── SECTION 1: HERO (0–15%) ─── */}
+          <ScrollSection
+            scrollProgress={scrollProgress}
+            startAt={0}
+            endAt={0.15}
+            align="center"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <p className="mb-4 text-[10px] font-medium uppercase tracking-[0.3em] text-gas-green/60 sm:text-xs">
+              Environmental Intelligence
+            </p>
+            <SectionHeadline>
+              MQ-135
+              <br />
+              <span className="gradient-text">Gas Sensor</span>
+            </SectionHeadline>
+            <SectionSubtext>
+              See the air. Understand the invisible.
+            </SectionSubtext>
+            <p
+              className="mt-3 text-[10px] sm:text-xs"
+              style={{ color: "rgba(255,255,255,0.3)" }}
+            >
+              Real-time air quality detection powered by precision sensing.
+            </p>
+
+            {/* Scroll indicator */}
+            <div className="mt-10 flex flex-col items-center gap-2 opacity-50">
+              <span className="text-[9px] uppercase tracking-[0.2em] text-white/30">
+                Scroll to explore
+              </span>
+              <div className="h-8 w-px bg-gradient-to-b from-white/20 to-transparent" />
+            </div>
+          </ScrollSection>
+
+          {/* ─── SECTION 2: DISASSEMBLY (15–35%) ─── */}
+          <ScrollSection
+            scrollProgress={scrollProgress}
+            startAt={0.15}
+            endAt={0.35}
+            align="left"
           >
-            Documentation
-          </a>
+            <div id="technology">
+              <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.3em] text-gas-green/50 sm:text-xs">
+                Engineering
+              </p>
+              <SectionHeadline className="max-w-md">
+                Engineered at the
+                <br />
+                <span className="gradient-text">microscopic level.</span>
+              </SectionHeadline>
+              <SectionSubtext>
+                A heated sensing element reacts to gases in the air. Every layer
+                is designed for sensitivity and stability.
+              </SectionSubtext>
+            </div>
+          </ScrollSection>
+
+          {/* ─── SECTION 3: EXPLODED TECH VIEW (35–60%) ─── */}
+          {/* Text overlay */}
+          <ScrollSection
+            scrollProgress={scrollProgress}
+            startAt={0.35}
+            endAt={0.42}
+            align="center"
+          >
+            <SectionHeadline>
+              Engineered to sense
+              <br />
+              <span className="gradient-text">the invisible.</span>
+            </SectionHeadline>
+            <SectionSubtext>
+              Each layer transforms air into measurable data.
+            </SectionSubtext>
+          </ScrollSection>
+
+          {/* Interactive Labels */}
+          <ExplodedLabels scrollProgress={scrollProgress} />
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

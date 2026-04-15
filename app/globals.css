@@ -1,26 +1,286 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #050505;
+  --foreground: #ffffff;
+  --gas-green: #00FFB2;
+  --gas-yellow: #B7FF00;
+  --gas-cyan: #00D6FF;
+  --sensor-black: #050505;
+  --sensor-dark: #0A0A0C;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-gas-green: #00FFB2;
+  --color-gas-yellow: #B7FF00;
+  --color-gas-cyan: #00D6FF;
+  --color-sensor-black: #050505;
+  --color-sensor-dark: #0A0A0C;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Global Styles ── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #050505;
+  color: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 178, 0.3);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 178, 0.5);
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(0, 255, 178, 0.2);
+  color: #ffffff;
+}
+
+/* ── Glassmorphism Utility ── */
+.glass {
+  background: rgba(10, 10, 12, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-strong {
+  background: rgba(10, 10, 12, 0.8);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ── Glow Effects ── */
+.glow-green {
+  box-shadow: 0 0 20px rgba(0, 255, 178, 0.15),
+              0 0 60px rgba(0, 255, 178, 0.05);
+}
+
+.text-glow-green {
+  text-shadow: 0 0 20px rgba(0, 255, 178, 0.3),
+               0 0 40px rgba(0, 255, 178, 0.1);
+}
+
+/* ── Animations ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes line-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes particle-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--drift-x, 100px), var(--drift-y, -200px)) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes border-glow {
+  0%, 100% {
+    border-color: rgba(0, 255, 178, 0.2);
+  }
+  50% {
+    border-color: rgba(0, 255, 178, 0.5);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.8s ease-out forwards;
+}
+
+.animate-fade-in-left {
+  animation: fade-in-left 0.8s ease-out forwards;
+}
+
+.animate-fade-in-right {
+  animation: fade-in-right 0.8s ease-out forwards;
+}
+
+/* ── Connector Lines ── */
+.connector-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: line-draw 1s ease-out forwards;
+}
+
+/* ── Label Card ── */
+.label-card {
+  background: rgba(10, 10, 12, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 255, 178, 0.15);
+  border-radius: 8px;
+  transition: all 0.4s ease;
+}
+
+.label-card:hover {
+  border-color: rgba(0, 255, 178, 0.4);
+  box-shadow: 0 0 30px rgba(0, 255, 178, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ── Gradient Text ── */
+.gradient-text {
+  background: linear-gradient(135deg, #00FFB2, #B7FF00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-cyan {
+  background: linear-gradient(135deg, #00FFB2, #00D6FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── CTA Button ── */
+.cta-button {
+  position: relative;
+  background: linear-gradient(135deg, rgba(0, 255, 178, 0.1), rgba(183, 255, 0, 0.05));
+  border: 1px solid rgba(0, 255, 178, 0.3);
+  transition: all 0.4s ease;
+}
+
+.cta-button:hover {
+  background: linear-gradient(135deg, rgba(0, 255, 178, 0.2), rgba(183, 255, 0, 0.1));
+  border-color: rgba(0, 255, 178, 0.6);
+  box-shadow: 0 0 40px rgba(0, 255, 178, 0.15),
+              0 0 80px rgba(0, 255, 178, 0.05);
+  transform: translateY(-2px);
+}
+
+.cta-button-primary {
+  background: linear-gradient(135deg, #00FFB2, #00D6FF);
+  border: none;
+  color: #050505;
+  font-weight: 600;
+  transition: all 0.4s ease;
+}
+
+.cta-button-primary:hover {
+  box-shadow: 0 0 40px rgba(0, 255, 178, 0.3),
+              0 0 80px rgba(0, 255, 178, 0.1);
+  transform: translateY(-2px);
+}
+
+/* ── Spec Card ── */
+.spec-card {
+  background: rgba(10, 10, 12, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  transition: all 0.5s ease;
+}
+
+.spec-card:hover {
+  border-color: rgba(0, 255, 178, 0.2);
+  background: rgba(10, 10, 12, 0.7);
+  transform: translateY(-4px);
 }
